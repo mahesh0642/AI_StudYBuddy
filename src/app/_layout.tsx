@@ -1,29 +1,47 @@
+import { initAuth, useAuthStore } from "@/features/auth/auth";
+import { navigationTheme } from "@/lib/theme";
+import { ThemeProvider } from "@react-navigation/native";
 import { Stack } from "expo-router";
-import '../global.css';
 import * as SplashScreen from "expo-splash-screen";
-import  {Uniwind} from "uniwind"
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
-import {ThemeProvider} from "@react-navigation/native";
-import {navigationTheme} from "@/lib/theme";
+import { ActivityIndicator, View } from "react-native";
+import { Uniwind } from "uniwind";
+import "../global.css";
+
 const BACKGROUND = "#101010";
 
 SplashScreen.preventAutoHideAsync();
-
-Uniwind.setTheme("dark")
+Uniwind.setTheme("dark");
 
 export default function RootLayout() {
+  const initialized = useAuthStore((state) => state.initialized);
 
-  useEffect(()=>{
+  useEffect(() => {
     SystemUI.setBackgroundColorAsync(BACKGROUND);
-  },[]);
 
-  useEffect(()=>{
-    SplashScreen.hideAsync();
-  },[])
-  return(
-        <ThemeProvider value={navigationTheme}>
-      
+    // Kick off auth initialization once.
+    // `initAuth()` restores session + registers onAuthStateChange.
+    const unsubscribe = initAuth();
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (initialized) {
+      SplashScreen.hideAsync();
+    }
+  }, [initialized]);
+
+  if (!initialized) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" color="#fff" />
+      </View>
+    );
+  }
+
+  return (
+    <ThemeProvider value={navigationTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
