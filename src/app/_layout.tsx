@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Uniwind } from "uniwind";
 import "../global.css";
+import { QueryProvider } from "@/providers/query-provider";
 
 const BACKGROUND = "#101010";
 
@@ -42,6 +43,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navigationTheme}>
+      <QueryProvider>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -51,6 +53,8 @@ export default function RootLayout() {
         <Stack.Screen name="(app)" />
         <Stack.Screen name="(auth)" />
       </Stack>
+      </QueryProvider>
     </ThemeProvider>
+    
   );
 }
